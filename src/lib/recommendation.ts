@@ -101,20 +101,20 @@ export function makeRecommendation(input: RecommendationInput): RecommendationOu
 
   const rsiText =
     input.rsi === null
-      ? "RSI data was unavailable"
+      ? "RSI data is unavailable"
       : `RSI is ${input.rsi.toFixed(1)} (${input.rsi > 70 ? "overbought" : input.rsi < 30 ? "oversold" : "neutral"})`;
   const priceText =
     input.dailyChangePercent === null
-      ? "price momentum could not be confirmed"
-      : `daily move is ${input.dailyChangePercent.toFixed(2)}%`;
+      ? "Price momentum could not be confirmed"
+      : `Daily move is ${input.dailyChangePercent.toFixed(2)}%`;
   const sentimentLabel =
     !hasSentiment
-      ? "news, earnings, and industry sentiment were limited"
+      ? "News, earnings, and industry sentiment are limited"
       : totalSentiment > 0.2
-        ? "sentiment skews positive"
+        ? "Sentiment skews positive"
         : totalSentiment < -0.2
-          ? "sentiment skews negative"
-          : "sentiment is mixed";
+          ? "Sentiment skews negative"
+          : "Sentiment is mixed";
   const coverageText =
     dataCoverage < 0.67
       ? "Data coverage is limited, so confidence is capped."
@@ -131,15 +131,13 @@ export function makeRecommendation(input: RecommendationInput): RecommendationOu
           ? "bearish"
           : "neutral";
   const sentimentBias = !hasSentiment ? "unavailable" : sentimentSignal > 0.2 ? "bullish" : sentimentSignal < -0.2 ? "bearish" : "neutral";
-  const confidenceDrivers = `confidence drivers: data coverage ${availableSignals}/3, source depth ${input.sourceCount}, and signal strength ${absScore.toFixed(1)}`;
-
   return {
     verb,
     confidence,
     summary:
-      `${rsiText} and ${priceText} for ${input.ticker.toUpperCase()}. ${sentimentLabel}. ` +
-      `Signal breakdown -> RSI: ${rsiBias}, momentum: ${momentumBias}, sentiment: ${sentimentBias} ` +
-      `(composite sentiment ${totalSentiment.toFixed(2)} from ${sentimentComponents.length} sentiment feeds). ` +
-      `${coverageText} With ${confidenceDrivers}, the model leans ${verb}.`,
+      `${rsiText} for ${input.ticker.toUpperCase()}. ${priceText}. ${sentimentLabel}. ` +
+      `Signal breakdown: RSI bias is ${rsiBias}, momentum bias is ${momentumBias}, and sentiment bias is ${sentimentBias}. ` +
+      `Composite sentiment is ${totalSentiment.toFixed(2)} from ${sentimentComponents.length} sentiment feed${sentimentComponents.length === 1 ? "" : "s"}. ` +
+      `${coverageText}`,
   };
 }
